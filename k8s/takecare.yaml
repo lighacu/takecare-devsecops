@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: takecare
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: takecare
+  template:
+    metadata:
+      labels:
+        app: takecare
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: takecare
+          image: ghcr.io/lighacu/takecare-devsecops:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8003
+              protocol: TCP
+          envFrom:
+            - secretRef:
+                name: takecare-app-secret
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "350Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: takecare-service
+  namespace: default
+spec:
+  type: NodePort
+  selector:
+    app: takecare
+  ports:
+    - port: 80
+      targetPort: 8003
+      nodePort: 30083
+      protocol: TCP
